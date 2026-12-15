@@ -1,0 +1,5 @@
+# pnpm 12 reads overrides only from here, not from package.json. This file
+# ships with the toolchain: the reusable workflows install from it in every
+# consumer's job (see docs/release-check.md).
+overrides:
+  '@semantic-release/release-notes-generator>conventional-changelog-writer': ^9.2.1
