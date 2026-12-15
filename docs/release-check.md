@@ -64,6 +64,13 @@ this repo's CI runs the shipped check against it on every PR. A toolchain bump
 that fails is stopped on this repo's Dependabot PR; consumers only ever receive a
 workflow SHA whose toolchain has passed.
 
+Not every red check on a fresh bump is an incompatibility. The toolchain installs
+with pnpm 12, whose frozen install rejects any lockfile entry (direct, transitive
+or dev-only) published less than a day ago (`minimumReleaseAge`). A same-day
+bump, typically a security update that skips Dependabot's cooldown, fails the
+install until its newest package is a day old. Re-run the check then. A lockfile
+that passed once keeps passing, so a released SHA never hits this later.
+
 Verified when the check was written: it fails with preset `^10.4.0` +
 `release-notes-generator@14.1.1` (the error above) and passes with `^9.3.1`.
 
