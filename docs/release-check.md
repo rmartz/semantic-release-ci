@@ -71,7 +71,8 @@ Verified when the check was written: it fails with preset `^10.4.0` +
 
 The shared toolchain ships preset `^10.4.0` anyway. Because every consumer runs
 this repo's lockfile (`pnpm install --frozen-lockfile` in the reusable
-workflows), a `pnpm.overrides` entry in [`package.json`](../package.json) —
+workflows), an `overrides` entry in
+[`pnpm-workspace.yaml`](../pnpm-workspace.yaml) —
 `@semantic-release/release-notes-generator>conventional-changelog-writer` →
 `^9.2.1` — gives the generator writer 9 for every consumer too. No stable
 `release-notes-generator` depends on writer 9 yet (only `15.0.0-beta.*` does).
