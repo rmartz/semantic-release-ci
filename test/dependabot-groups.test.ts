@@ -6,8 +6,9 @@ import { describe, expect, it } from 'vitest';
 /**
  * Guards the npm Dependabot grouping. Dependabot puts a dependency in the first
  * group it matches, and `release-toolchain` has no patterns, so the
- * semantic-release family group only works while it comes first. A reorder is
- * valid config that would silently split the family's majors again.
+ * semantic-release family group only works while it comes first. A reorder, or
+ * a broader group added above it, is valid config that would silently split the
+ * family across groups again.
  */
 
 type Group = {
@@ -28,15 +29,16 @@ describe('npm Dependabot groups', () => {
   const names = Object.keys(npmGroups ?? {});
 
   it('moves the semantic-release family together at every update type', () => {
-    const family = npmGroups?.['semantic-release'];
-    expect(family?.['dependency-type']).toBe('production');
-    expect(family?.patterns).toEqual(['semantic-release', '@semantic-release/*']);
-    expect(family?.['update-types']).toBeUndefined();
+    // Exact shape: an update-types filter or an exclude-patterns entry would split
+    // part of the family back out.
+    expect(npmGroups?.['semantic-release']).toEqual({
+      'dependency-type': 'production',
+      patterns: ['semantic-release', '@semantic-release/*'],
+    });
   });
 
-  it('lists the family before the catch-all release-toolchain group', () => {
-    expect(names.indexOf('semantic-release')).toBeGreaterThan(-1);
-    expect(names.indexOf('semantic-release')).toBeLessThan(names.indexOf('release-toolchain'));
+  it('lists the family first, so no other group can claim its packages', () => {
+    expect(names[0]).toBe('semantic-release');
   });
 
   it('keeps release-toolchain to minors and patches, so other majors stay solo', () => {
