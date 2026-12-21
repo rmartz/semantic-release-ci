@@ -57,12 +57,23 @@ updates:
         update-types:
           - version-update:semver-major
     groups:
-      # The toolchain moves together: semantic-release, its plugins and the
-      # changelog preset are only meaningful as a tested combination. Majors fall
-      # out into their own PRs, where the release-check job proves (or refutes)
-      # that the new major still works with the rest — e.g. a preset major that
-      # needs a newer conventional-changelog-writer than semantic-release bundles
-      # fails here and never reaches a consumer.
+      # semantic-release and its own plugins move as one PR at every update type,
+      # majors included. semantic-release depends on specific plugin majors (26.0.3,
+      # a patch, requires commit-analyzer 14, release-notes-generator 15, github 13
+      # and npm 14), so a family major split into one PR per package tests a
+      # combination that never ships. Listed first: Dependabot puts a dependency in
+      # the first group it matches.
+      semantic-release:
+        dependency-type: production
+        patterns:
+          - 'semantic-release'
+          - '@semantic-release/*'
+      # The rest of the toolchain moves together on minors and patches. Its majors
+      # fall out into their own PRs, where the release-check job proves (or
+      # refutes) that the new major still works with the rest — e.g. a preset
+      # major that needs a newer conventional-changelog-writer than
+      # semantic-release bundles fails here and never reaches a consumer, without
+      # holding the semantic-release family back.
       release-toolchain:
         dependency-type: production
         update-types:
