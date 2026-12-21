@@ -155,9 +155,10 @@ Before pushing, run `ai-pre-push-verify -C <worktree>` and fix every failure.
 - **A toolchain major** (e.g. the preset) is taken only once the `release-check`
   job passes on its Dependabot PR. A red one is the guard working: leave it open
   (or close it) until the rest of the toolchain catches up.
-- **The semantic-release family** (`semantic-release` and `@semantic-release/*`)
-  arrives as one grouped `semantic-release` Dependabot PR at every update type,
-  majors included, because semantic-release depends on specific plugin majors. A
+- **The semantic-release family** (`semantic-release`, `@semantic-release/*` and
+  `cosmiconfig`) arrives as one grouped `semantic-release` Dependabot PR at every
+  version-update type, majors included, because semantic-release depends on
+  specific plugin majors and its core loads configs with cosmiconfig. A
   red family PR also holds the family's minors and patches: leave it open rather
   than close it.
 
