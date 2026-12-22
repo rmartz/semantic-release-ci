@@ -43,11 +43,6 @@ updates:
       prefix-development: chore
       include: scope
     ignore:
-      # Kept on the major semantic-release itself depends on, so the release check
-      # reads configs with the same loader the release does.
-      - dependency-name: cosmiconfig
-        update-types:
-          - version-update:semver-major
       # @types/node tracks the Node runtime's major, which Dependabot never bumps
       # (the setup action's `node-version`, the reusable workflows' `node-version`
       # input default, `engines`). A lone types major would type-check APIs the
@@ -57,12 +52,30 @@ updates:
         update-types:
           - version-update:semver-major
     groups:
-      # The toolchain moves together: semantic-release, its plugins and the
-      # changelog preset are only meaningful as a tested combination. Majors fall
-      # out into their own PRs, where the release-check job proves (or refutes)
-      # that the new major still works with the rest — e.g. a preset major that
-      # needs a newer conventional-changelog-writer than semantic-release bundles
-      # fails here and never reaches a consumer.
+      # semantic-release, its own plugins and cosmiconfig move as one PR at every
+      # version-update type, majors included. semantic-release depends on specific
+      # plugin majors (26.0.3 requires commit-analyzer 14, release-notes-generator
+      # 15, github 13, npm 14 and @semantic-release/core 1), and every family
+      # plugin major peer-depends on that core (the only tie for exec, which
+      # semantic-release doesn't depend on), so a family split across PRs tests a
+      # combination that never ships. cosmiconfig rides along because core loads
+      # the release config with it, so its major moves with core's (keeping the
+      # check on core's exact copy is rmartz/semantic-release-ci#99). The cost: while a family major's release-check is red, the
+      # family's minors and patches wait in the same PR; they're coupled to it
+      # anyway. Listed first, because Dependabot puts a dependency in the first
+      # group it matches (test/dependabot-groups.test.ts guards the order).
+      semantic-release:
+        dependency-type: production
+        patterns:
+          - 'semantic-release'
+          - '@semantic-release/*'
+          - 'cosmiconfig'
+      # The rest of the toolchain (today, the changelog preset) moves together on
+      # minors and patches. Its majors fall out into their own PRs, where the
+      # release-check job proves (or refutes) that the new major still works with
+      # the rest — e.g. a preset major that needs a newer
+      # conventional-changelog-writer than semantic-release bundles fails here and
+      # never reaches a consumer, without holding the semantic-release family back.
       release-toolchain:
         dependency-type: production
         update-types:

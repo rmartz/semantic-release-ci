@@ -152,9 +152,16 @@ Before pushing, run `ai-pre-push-verify -C <worktree>` and fix every failure.
   is for this repo's **own** CI only: `ci.yml`, `release.yml`,
   `repo-hygiene.yml`, `pr-policy.yml` and other callers, and
   `.github/actions/setup`.
-- **A toolchain major** (e.g. the preset) is taken only once the `release-check`
-  job passes on its Dependabot PR. A red one is the guard working: leave it open
-  (or close it) until the rest of the toolchain catches up.
+- **A toolchain major outside the semantic-release family** (today, the preset)
+  is taken only once the `release-check` job passes on its Dependabot PR. A red
+  one is the guard working: leave it open (or close it) until the rest of the
+  toolchain catches up.
+- **The semantic-release family** (`semantic-release`, `@semantic-release/*` and
+  `cosmiconfig`) arrives as one grouped `semantic-release` Dependabot PR at every
+  version-update type, majors included, because semantic-release depends on
+  specific plugin majors and its core loads configs with cosmiconfig. A red
+  family PR also holds the family's minors and patches: leave it open rather than
+  close it.
 
 ## Agent directive files
 
